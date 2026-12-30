@@ -1,0 +1,2312 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Postmus Island Services – Boekhoudprogramma (USD • 6% & 8% ABB)</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f4f7f9;
+            color: #0B253A;
+        }
+        /* Printvriendelijke A4-factuurstijl */
+        @media print {
+            @page { size: A4; margin: 14mm; }
+            body * { visibility: hidden; }
+            #print-invoice-area, #print-invoice-area * {
+                visibility: visible;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            #print-invoice-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: #ffffff !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .no-print { display: none !important; }
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- Mobiele Topbar -->
+    <header class="md:hidden bg-[#0B253A] text-white px-4 py-3 flex items-center justify-between sticky top-0 z-40 shadow-md no-print">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-white p-0.5 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+                <img alt="Postmus Island Services Logo" class="company-logo-img w-full h-full object-contain rounded-lg">
+            </div>
+            <div class="min-w-0">
+                <p id="mobile-company-name" class="font-bold text-sm truncate">Postmus Island Services</p>
+                <p class="text-[11px] text-[#4dd0e1]">Boekjaar <span id="mobile-year-label">2027</span></p>
+            </div>
+        </div>
+        <button onclick="toggleSidebar()" class="p-2.5 rounded-xl bg-[#143552] hover:bg-[#1d476c] transition-colors" aria-label="Menu">
+            <i class="fas fa-bars"></i>
+        </button>
+    </header>
+
+    <!-- Mobiele backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar()" class="hidden fixed inset-0 bg-[#0B253A]/50 z-30 md:hidden no-print"></div>
+
+    <!-- Vast Zijmenu (Sidebar) -->
+    <aside id="sidebar" class="hidden md:flex md:flex-col fixed md:sticky top-0 left-0 h-screen w-72 md:w-64 bg-[#0B253A] text-slate-300 z-40 shrink-0 shadow-2xl md:shadow-none no-print">
+        <!-- Logo & Bedrijfsnaam -->
+        <div class="p-5 border-b border-white/10 flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+                <div class="w-full bg-white rounded-2xl p-2.5 shadow-lg flex items-center justify-center overflow-hidden">
+                    <img alt="Postmus Island Services Logo" class="company-logo-img w-full max-h-24 object-contain">
+                </div>
+                <button onclick="toggleSidebar()" class="md:hidden text-slate-300 hover:text-white p-1.5 shrink-0">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="text-center">
+                <h1 id="sidebar-company-name" class="text-white font-bold text-sm leading-tight truncate">Postmus Island Services</h1>
+                <p class="text-[11px] text-[#4dd0e1] font-medium mt-0.5">USD • 6% & 8% ABB</p>
+            </div>
+        </div>
+
+        <!-- Boekjaar-kiezer -->
+        <div class="px-5 pt-4 pb-4 border-b border-white/10">
+            <label for="year-select" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                <i class="fas fa-calendar-alt mr-1 text-[#F07157]"></i> Boekjaar
+            </label>
+            <div class="relative">
+                <select id="year-select" onchange="changeYear(this.value)"
+                    class="w-full bg-[#12334f] text-white text-sm font-bold px-3.5 py-2.5 rounded-xl border border-white/15 focus:outline-none focus:ring-2 focus:ring-[#0097A7] cursor-pointer appearance-none">
+                    <option value="2026">2026 (basisjaar)</option>
+                    <option value="2027" selected>2027</option>
+                    <option value="2028">2028</option>
+                    <option value="2029">2029</option>
+                    <option value="2030">2030</option>
+                </select>
+                <i class="fas fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-300 text-xs pointer-events-none"></i>
+            </div>
+        </div>
+
+        <!-- Navigatie -->
+        <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard"
+                class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all bg-gradient-to-r from-[#0097A7] to-[#007c8a] text-white shadow-sm">
+                <i class="fas fa-chart-pie w-5 text-center"></i>
+                <span>Dashboard</span>
+            </button>
+            <button onclick="switchTab('invoices')" id="nav-invoices"
+                class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all hover:bg-white/10 hover:text-white">
+                <i class="fas fa-file-invoice-dollar w-5 text-center"></i>
+                <span>Facturen</span>
+            </button>
+            <button onclick="switchTab('expenses')" id="nav-expenses"
+                class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all hover:bg-white/10 hover:text-white">
+                <i class="fas fa-receipt w-5 text-center"></i>
+                <span>Kosten</span>
+            </button>
+            <button onclick="switchTab('taxes')" id="nav-taxes"
+                class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all hover:bg-white/10 hover:text-white">
+                <i class="fas fa-landmark w-5 text-center"></i>
+                <span>Belastingen & Kwartaal</span>
+            </button>
+            <button onclick="switchTab('multiyear')" id="nav-multiyear"
+                class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all hover:bg-white/10 hover:text-white">
+                <i class="fas fa-layer-group w-5 text-center"></i>
+                <span>Meerjaren (2027–2030)</span>
+            </button>
+            <button onclick="switchTab('settings')" id="nav-settings"
+                class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all hover:bg-white/10 hover:text-white">
+                <i class="fas fa-cog w-5 text-center"></i>
+                <span>Instellingen</span>
+            </button>
+        </nav>
+
+        <!-- Bedrijfsinfo Footer -->
+        <div class="p-4 border-t border-white/10 text-[11px] text-slate-300 space-y-1.5 bg-[#081b2b]">
+            <div id="sidebar-sync-badge" class="hidden mb-2 px-2.5 py-1.5 rounded-lg bg-[#0097A7]/20 border border-[#0097A7]/40 text-[#4dd0e1] flex items-center gap-1.5 font-semibold text-[10px]">
+                <i class="fas fa-cloud"></i>
+                <span id="sidebar-sync-text">Sheet Sync actief</span>
+            </div>
+            <p id="sidebar-address" class="flex items-start gap-2 leading-snug">
+                <i class="fas fa-location-dot text-[#F07157] mt-0.5 shrink-0"></i>
+                <span>Kaya Skorpio 20, Kralendijk, Bonaire</span>
+            </p>
+            <p id="sidebar-phone" class="flex items-center gap-2">
+                <i class="fab fa-whatsapp text-[#4dd0e1] shrink-0"></i>
+                <span>+599 7704503</span>
+            </p>
+        </div>
+    </aside>
+
+    <!-- Hoofdinhoud -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 w-full max-w-7xl mx-auto overflow-x-hidden">
+
+        <!-- ==================== 1. DASHBOARD ==================== -->
+        <section id="tab-dashboard" class="tab-content space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">
+                        Dashboard <span id="dash-year-label" class="text-sky-600">2027</span>
+                    </h2>
+                    <p class="text-sm text-slate-500 mt-0.5">Direct overzicht van omzet, kosten, nettowinst en ABB-afdracht (6% & 8%).</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="openNewExpenseModal()"
+                        class="bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-2 transition-colors">
+                        <i class="fas fa-plus text-rose-500"></i> Kost toevoegen
+                    </button>
+                    <button onclick="openNewInvoiceModal()"
+                        class="bg-[#0097A7] hover:bg-[#007c8a] text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-2 transition-colors">
+                        <i class="fas fa-plus"></i> Nieuwe Factuur
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 KPI Kaarten -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Omzet (excl. ABB)</span>
+                        <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center"><i class="fas fa-arrow-trend-up"></i></span>
+                    </div>
+                    <p id="kpi-revenue" class="text-2xl font-extrabold text-slate-900 mt-3">$0.00</p>
+                    <p id="kpi-revenue-sub" class="text-xs text-slate-500 mt-1">0 facturen</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Totale Kosten</span>
+                        <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i class="fas fa-receipt"></i></span>
+                    </div>
+                    <p id="kpi-expenses" class="text-2xl font-extrabold text-rose-600 mt-3">$0.00</p>
+                    <p id="kpi-expenses-sub" class="text-xs text-slate-500 mt-1">0 uitgaven</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Nettowinst</span>
+                        <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fas fa-wallet"></i></span>
+                    </div>
+                    <p id="kpi-profit" class="text-2xl font-extrabold text-emerald-600 mt-3">$0.00</p>
+                    <p class="text-xs text-slate-500 mt-1">Omzet excl. ABB − Kosten</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 border-l-4 border-l-amber-500 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700">ABB Afdracht (6%+8%)</span>
+                        <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fas fa-landmark"></i></span>
+                    </div>
+                    <p id="kpi-abb" class="text-2xl font-extrabold text-slate-900 mt-3">$0.00</p>
+                    <p id="kpi-abb-sub" class="text-xs text-slate-500 mt-1">6%: $0.00 • 8%: $0.00</p>
+                </div>
+            </div>
+
+            <!-- Maandgrafiek -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <h3 class="text-base font-bold text-slate-900">Omzet vs. Kosten per maand (<span id="dash-chart-year">2027</span>)</h3>
+                    <span class="text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-full self-start sm:self-auto">Bedragen in USD excl. ABB</span>
+                </div>
+                <div class="relative h-72 w-full">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Recente facturen -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                    <h3 class="text-base font-bold text-slate-900">Recente facturen (<span id="dash-recent-year">2027</span>)</h3>
+                    <button onclick="switchTab('invoices')" class="text-xs font-bold text-sky-600 hover:text-sky-700">
+                        Alle facturen <i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                <th class="py-3 px-4">Factuurnr.</th>
+                                <th class="py-3 px-4">Klant</th>
+                                <th class="py-3 px-4">Datum</th>
+                                <th class="py-3 px-4 text-right">Uurloon (6%)</th>
+                                <th class="py-3 px-4 text-right">Materialen (8%)</th>
+                                <th class="py-3 px-4 text-right">Totaal incl. ABB</th>
+                                <th class="py-3 px-4 text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dash-recent-invoices" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 2. FACTUREN ==================== -->
+        <section id="tab-invoices" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Facturen <span id="inv-year-label" class="text-sky-600">2027</span></h2>
+                    <p class="text-sm text-slate-500 mt-0.5">Automatisch gesplitste ABB: <strong class="text-teal-700">6% op uurloon</strong> en <strong class="text-amber-700">8% op materialen</strong>.</p>
+                </div>
+                <button onclick="openNewInvoiceModal()"
+                    class="bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-2 transition-colors self-start sm:self-auto">
+                    <i class="fas fa-plus"></i> Nieuwe Factuur
+                </button>
+            </div>
+
+            <!-- Zoek- & statusfilter -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-1">
+                    <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="inv-search" oninput="renderInvoices()" placeholder="Zoek op factuurnummer of klantnaam..."
+                        class="w-full pl-10 pr-4 py-2.5 bg-white rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+                <select id="inv-status-filter" onchange="renderInvoices()"
+                    class="bg-white px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    <option value="ALL">Alle statussen</option>
+                    <option value="Openstaand">Openstaand</option>
+                    <option value="Betaald">Betaald</option>
+                    <option value="Concept">Concept</option>
+                </select>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                <th class="py-3.5 px-4">Nummer</th>
+                                <th class="py-3.5 px-4">Klant</th>
+                                <th class="py-3.5 px-4">Datum</th>
+                                <th class="py-3.5 px-4 text-right">Uurloon (excl.)</th>
+                                <th class="py-3.5 px-4 text-right">Mat. (excl.)</th>
+                                <th class="py-3.5 px-4 text-right">ABB (6%+8%)</th>
+                                <th class="py-3.5 px-4 text-right">Totaal</th>
+                                <th class="py-3.5 px-4 text-center">Status</th>
+                                <th class="py-3.5 px-4 text-right">Acties</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoices-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. KOSTEN ==================== -->
+        <section id="tab-expenses" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Kostenbeheer <span id="exp-year-label" class="text-sky-600">2027</span></h2>
+                    <p class="text-sm text-slate-500 mt-0.5">Houd zakelijke uitgaven bij zoals benzine, materialen, gereedschap en voertuigonderhoud.</p>
+                </div>
+                <button onclick="openNewExpenseModal()"
+                    class="bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-2 transition-colors self-start sm:self-auto">
+                    <i class="fas fa-plus"></i> Nieuwe Kost
+                </button>
+            </div>
+
+            <!-- Overzicht per categorie -->
+            <div id="expense-category-cards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+
+            <!-- Filterbalk -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <label for="exp-cat-filter" class="text-xs font-bold uppercase text-slate-500">Filter categorie:</label>
+                    <select id="exp-cat-filter" onchange="renderExpenses()"
+                        class="bg-white px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500">
+                        <option value="ALL">Alle categorieën</option>
+                        <option value="Benzinekosten">Benzinekosten</option>
+                        <option value="Materialen">Materialen</option>
+                        <option value="Gereedschap">Gereedschap</option>
+                        <option value="Onderhoud/Voertuig">Onderhoud/Voertuig</option>
+                        <option value="Telefoon & Internet">Telefoon & Internet</option>
+                        <option value="Overig">Overig</option>
+                    </select>
+                </div>
+                <div class="text-sm font-semibold text-slate-700 bg-white px-4 py-2 rounded-xl border border-slate-200">
+                    Getoond totaal: <span id="exp-filtered-total" class="text-rose-600 font-bold">$0.00</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                <th class="py-3.5 px-4">Datum</th>
+                                <th class="py-3.5 px-4">Omschrijving</th>
+                                <th class="py-3.5 px-4">Leverancier</th>
+                                <th class="py-3.5 px-4">Categorie</th>
+                                <th class="py-3.5 px-4 text-center">Bon</th>
+                                <th class="py-3.5 px-4 text-right">Bedrag (USD)</th>
+                                <th class="py-3.5 px-4 text-right">Acties</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expenses-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 4. BELASTINGEN & KWARTAALOVERZICHT ==================== -->
+        <section id="tab-taxes" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Belastingen & Kwartaaloverzicht <span id="tax-year-label" class="text-sky-600">2027</span></h2>
+                    <p class="text-sm text-slate-500 mt-0.5">Exacte uitsplitsing per kwartaal van <strong class="text-teal-700">6% ABB (uurloon)</strong> en <strong class="text-amber-700">8% ABB (materialen)</strong>.</p>
+                </div>
+                <button onclick="exportToCSV()"
+                    class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-2 transition-colors self-start sm:self-auto">
+                    <i class="fas fa-file-csv"></i> Exporteer CSV (<span id="tax-csv-year">2027</span>)
+                </button>
+            </div>
+
+            <!-- Uitleg kaart -->
+            <div class="bg-gradient-to-r from-sky-50 to-teal-50 border border-sky-200 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0">
+                    <i class="fas fa-info"></i>
+                </div>
+                <div class="text-sm text-slate-700 leading-relaxed">
+                    <p class="font-bold text-slate-900">Overzicht af te dragen ABB (Algemene Bestedingsbelasting)</p>
+                    <p class="mt-0.5">In de tabel hieronder zie je per kwartaal (Q1 t/m Q4) precies hoeveel <strong>6% ABB over je uurloon</strong> en <strong>8% ABB over je materialen</strong> je in rekening hebt gebracht en moet afdragen. De kolom <strong>Totale afdracht ABB</strong> is het bedrag dat je voor dat kwartaal apart zet voor je aangifte bij Belastingdienst Caribisch Nederland.</p>
+                </div>
+            </div>
+
+            <!-- Kwartaaltabel -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                <th class="py-3.5 px-4">Kwartaal</th>
+                                <th class="py-3.5 px-4 text-right">Uurloon (excl.)</th>
+                                <th class="py-3.5 px-4 text-right text-teal-700">ABB 6%</th>
+                                <th class="py-3.5 px-4 text-right">Materialen (excl.)</th>
+                                <th class="py-3.5 px-4 text-right text-amber-700">ABB 8%</th>
+                                <th class="py-3.5 px-4 text-right bg-amber-50/70 text-amber-900">Totaal ABB afdracht</th>
+                                <th class="py-3.5 px-4 text-right text-rose-600">Kosten</th>
+                                <th class="py-3.5 px-4 text-right text-emerald-700">Nettowinst</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tax-quarters-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                        <tfoot id="tax-quarters-foot" class="bg-slate-100 border-t-2 border-slate-300 font-extrabold text-slate-900 text-sm"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 5. MEERJARENOVERZICHT (2027-2030) ==================== -->
+        <section id="tab-multiyear" class="tab-content hidden space-y-6">
+            <div>
+                <h2 class="text-2xl font-extrabold text-slate-900">Meerjarenoverzicht <span class="text-teal-600">2027 – 2030</span></h2>
+                <p class="text-sm text-slate-500 mt-0.5">Vergelijk je omzet, kosten, nettowinst en ABB-afdracht over vier boekjaren. Klik op een rij om direct naar dat jaar te schakelen.</p>
+            </div>
+
+            <!-- Vergelijkende grafiek -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+                <h3 class="text-base font-bold text-slate-900 mb-4">Jaarvergelijking 2027 – 2030 (USD)</h3>
+                <div class="relative h-72 w-full">
+                    <canvas id="multiYearChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Meerjarentabel -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                                <th class="py-3.5 px-4">Boekjaar</th>
+                                <th class="py-3.5 px-4 text-right">Omzet (excl. ABB)</th>
+                                <th class="py-3.5 px-4 text-right">Kosten</th>
+                                <th class="py-3.5 px-4 text-right">Nettowinst</th>
+                                <th class="py-3.5 px-4 text-right text-amber-700">Totaal ABB (6%+8%)</th>
+                                <th class="py-3.5 px-4 text-center">Facturen</th>
+                                <th class="py-3.5 px-4 text-right">Openen</th>
+                            </tr>
+                        </thead>
+                        <tbody id="multiyear-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                        <tfoot id="multiyear-table-foot" class="bg-slate-100 border-t-2 border-slate-300 font-extrabold text-slate-900 text-sm"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 6. INSTELLINGEN ==================== -->
+        <section id="tab-settings" class="tab-content hidden space-y-6">
+            <div>
+                <h2 class="text-2xl font-extrabold text-slate-900">Instellingen</h2>
+                <p class="text-sm text-slate-500 mt-0.5">Beheer bedrijfsgegevens, standaard uurtarief, factuurgegevens en back-ups.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Bedrijfsgegevens formulier -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Logo beheer sectie -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+                        <h3 class="text-base font-bold text-[#0B253A] mb-4 flex items-center gap-2">
+                            <i class="fas fa-image text-[#0097A7]"></i> Bedrijfslogo
+                        </h3>
+                        <div class="flex flex-col sm:flex-row items-center gap-5">
+                            <div class="w-40 h-28 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 flex items-center justify-center p-3 overflow-hidden shrink-0">
+                                <img id="settings-logo-preview" alt="Huidig logo" class="company-logo-img max-w-full max-h-full object-contain">
+                            </div>
+                            <div class="space-y-3 flex-1 text-center sm:text-left">
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Het standaard <strong>Postmus Island Services</strong> logo zit vast ingebouwd als zelfstandige SVG zodat het nooit verdwijnt. Je kunt optioneel een eigen afbeelding (PNG, JPG of WebP) uploaden of terugzetten naar het standaardlogo.
+                                </p>
+                                <div class="flex flex-wrap justify-center sm:justify-start gap-2.5">
+                                    <label class="bg-[#0097A7] hover:bg-[#007c8a] text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-2 transition-colors cursor-pointer shadow-sm">
+                                        <i class="fas fa-upload"></i> Eigen logo uploaden
+                                        <input type="file" accept="image/*" onchange="uploadCustomLogo(event)" class="hidden">
+                                    </label>
+                                    <button type="button" onclick="resetDefaultLogo()"
+                                        class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-2 transition-colors">
+                                        <i class="fas fa-rotate-left"></i> Terugzetten naar standaardlogo
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bedrijfsgegevens formulier -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+                        <h3 class="text-base font-bold text-[#0B253A] mb-4 flex items-center gap-2">
+                            <i class="fas fa-building text-[#0097A7]"></i> Bedrijfsgegevens & Factuurinstellingen
+                        </h3>
+                        <form id="settings-form" onsubmit="saveSettings(event)" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Bedrijfsnaam</label>
+                                    <input type="text" id="set-name" required
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Telefoon & WhatsApp</label>
+                                    <input type="text" id="set-phone" required
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Adres</label>
+                                    <input type="text" id="set-address" required
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">E-mailadres (optioneel)</label>
+                                    <input type="email" id="set-email" placeholder="info@postmusisland.com"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                </div>
+                            </div>
+                            <div class="sm:w-1/2">
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Standaard uurtarief ($/uur excl. 6% ABB)</label>
+                                <input type="number" id="set-hourly-rate" min="0" step="0.50" required
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-teal-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Bankgegevens / Betalingsinstructies op factuur</label>
+                                <textarea id="set-bank" rows="2" placeholder="Bijv. MCB Bonaire • Rekeningnummer USD • Betaling binnen 14 dagen"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+                            </div>
+                            <div class="pt-2">
+                                <button type="submit"
+                                    class="bg-[#0097A7] hover:bg-[#007c8a] text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-sm transition-colors">
+                                    <i class="fas fa-save mr-1.5"></i> Instellingen opslaan
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Back-up & Data beheer -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4 self-start">
+                    <h3 class="text-base font-bold text-[#0B253A] flex items-center gap-2">
+                        <i class="fas fa-database text-teal-600"></i> Back-up & Gegevensbeheer
+                    </h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        Alle gegevens worden automatisch lokaal in je browser opgeslagen. Maak regelmatig een JSON back-up om je administratie veilig te bewaren.
+                    </p>
+                    <div class="space-y-2.5">
+                        <button onclick="exportBackupJSON()"
+                            class="w-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 transition-colors">
+                            <i class="fas fa-download"></i> Back-up downloaden (JSON)
+                        </button>
+                        <label class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                            <i class="fas fa-upload"></i> Back-up herstellen (JSON)
+                            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                        </label>
+                    </div>
+                    <hr class="border-slate-200">
+                    <div class="space-y-2.5">
+                        <button onclick="openConfirmModal('Alle cijfers op $0 zetten?', 'Weet je zeker dat je alle facturen en kosten wilt wissen zodat alle jaren (2026 en 2027–2030) op $0.00 staan? Je bedrijfsgegevens en logo blijven bewaard.', clearAllData)"
+                            class="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 transition-colors">
+                            <i class="fas fa-trash-alt"></i> Alle jaarcijfers op $0,00 zetten
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Google Sheet Synchronisatie -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-[#0B253A] flex items-center gap-2">
+                        <i class="fas fa-cloud-arrow-up text-[#0097A7]"></i> Google Sheet Synchronisatie
+                    </h3>
+                    <span id="gsheet-status" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-600 self-start sm:self-auto">
+                        <i class="fas fa-circle text-[8px] text-slate-400"></i> Niet gekoppeld
+                    </span>
+                </div>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                    Koppel je eigen Google Apps Script Web-app-URL (eindigend op <code>/exec</code>) zodat je facturen, kosten, kassabonnen en instellingen automatisch synchroon lopen tussen je laptop en mobiele telefoon.
+                </p>
+                <div class="space-y-3">
+                    <div>
+                        <label for="gsheet-url" class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Google Sheet Web-app-URL (/exec)</label>
+                        <input type="url" id="gsheet-url" placeholder="Plak hier je Google Web-app-URL"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0097A7]">
+                    </div>
+                    <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                        <input type="checkbox" id="gsheet-auto-sync" class="w-4 h-4 rounded border-slate-300 text-[#0097A7] focus:ring-[#0097A7]">
+                        <span class="text-sm font-medium text-slate-700">Automatisch synchroniseren na elke wijziging</span>
+                    </label>
+                </div>
+                <div class="flex flex-wrap gap-2.5 pt-1">
+                    <button type="button" onclick="saveGSheetSettings()"
+                        class="bg-[#0097A7] hover:bg-[#007c8a] text-white text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition-colors shadow-sm">
+                        <i class="fas fa-save"></i> URL opslaan
+                    </button>
+                    <button type="button" onclick="pushToGSheet()"
+                        class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition-colors">
+                        <i class="fas fa-cloud-upload-alt"></i> Nu opslaan naar Sheet
+                    </button>
+                    <button type="button" onclick="pullFromGSheet()"
+                        class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition-colors">
+                        <i class="fas fa-cloud-download-alt"></i> Nu ophalen uit Sheet
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MODAL: FACTUUR AANMAKEN / BEWERKEN ==================== -->
+    <div id="invoice-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[94vh] overflow-y-auto">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
+                <h3 id="inv-modal-title" class="text-lg font-extrabold text-slate-900">Nieuwe Factuur</h3>
+                <button onclick="closeInvoiceModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
+            <form id="invoice-form" onsubmit="saveInvoice(event)" class="p-5 sm:p-6 space-y-6">
+                <input type="hidden" id="inv-edit-id">
+
+                <!-- Basisgegevens -->
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Factuurnummer</label>
+                        <input type="text" id="inv-number" required
+                            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Factuurdatum</label>
+                        <input type="date" id="inv-date" required
+                            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Vervaldatum</label>
+                        <input type="date" id="inv-due-date" required
+                            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Status</label>
+                        <select id="inv-status"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500">
+                            <option value="Openstaand">Openstaand</option>
+                            <option value="Betaald">Betaald</option>
+                            <option value="Concept">Concept</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Klantgegevens -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Klantnaam</label>
+                        <input type="text" id="inv-client" required placeholder="Bijv. Villa Sol & Mar"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Klant E-mail</label>
+                        <input type="email" id="inv-client-email" placeholder="klant@voorbeeld.com"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Klant Tel / WhatsApp</label>
+                        <input type="text" id="inv-client-phone" placeholder="+599 770 1234"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    </div>
+                </div>
+
+                <!-- Sectie 1: Uurloon / Arbeid (6% ABB) -->
+                <div class="rounded-2xl border border-teal-200 bg-teal-50/40 p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="text-sm font-bold text-teal-900 flex items-center gap-2">
+                            <i class="fas fa-clock text-teal-600"></i> Uurloon / Arbeid
+                        </h4>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-800">6% ABB</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <div class="sm:col-span-6">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Omschrijving werkzaamheden</label>
+                            <input type="text" id="inv-labor-desc" placeholder="Bijv. Technisch onderhoud & reparatie"
+                                class="w-full px-3 py-2 rounded-xl border border-teal-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Aantal uren</label>
+                            <input type="number" id="inv-labor-hours" min="0" step="0.25" value="0" oninput="updateInvoiceTotals()"
+                                class="w-full px-3 py-2 rounded-xl border border-teal-200 bg-white text-sm text-right font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Uurtarief ($/uur)</label>
+                            <input type="number" id="inv-labor-rate" min="0" step="0.50" value="45" oninput="updateInvoiceTotals()"
+                                class="w-full px-3 py-2 rounded-xl border border-teal-200 bg-white text-sm text-right font-bold text-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-4 text-xs font-semibold text-teal-900 pt-1">
+                        <span>Subtotaal: <span id="prev-labor-sub">$0.00</span></span>
+                        <span>ABB 6%: <span id="prev-labor-abb">$0.00</span></span>
+                    </div>
+                </div>
+
+                <!-- Sectie 2: Materialen (8% ABB) -->
+                <div class="rounded-2xl border border-amber-200 bg-amber-50/40 p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="text-sm font-bold text-amber-900 flex items-center gap-2">
+                            <i class="fas fa-tools text-amber-600"></i> Materialen
+                        </h4>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">8% ABB</span>
+                            <button type="button" onclick="addMaterialRow()"
+                                class="text-xs font-bold text-amber-800 bg-white hover:bg-amber-100 border border-amber-300 px-3 py-1 rounded-lg transition-colors">
+                                <i class="fas fa-plus mr-1"></i> Materiaal toevoegen
+                            </button>
+                        </div>
+                    </div>
+                    <div id="inv-materials-list" class="space-y-2"></div>
+                    <div class="flex justify-end gap-4 text-xs font-semibold text-amber-900 pt-1">
+                        <span>Subtotaal: <span id="prev-mat-sub">$0.00</span></span>
+                        <span>ABB 8%: <span id="prev-mat-abb">$0.00</span></span>
+                    </div>
+                </div>
+
+                <!-- Live Samenvatting -->
+                <div class="bg-slate-900 text-white rounded-2xl p-5 space-y-2 text-sm">
+                    <div class="flex justify-between text-slate-300">
+                        <span>Subtotaal uurloon (excl. ABB)</span>
+                        <span id="sum-labor-sub">$0.00</span>
+                    </div>
+                    <div class="flex justify-between text-teal-300">
+                        <span>ABB uurloon (6%)</span>
+                        <span id="sum-labor-abb">$0.00</span>
+                    </div>
+                    <div class="flex justify-between text-slate-300">
+                        <span>Subtotaal materialen (excl. ABB)</span>
+                        <span id="sum-mat-sub">$0.00</span>
+                    </div>
+                    <div class="flex justify-between text-amber-300">
+                        <span>ABB materialen (8%)</span>
+                        <span id="sum-mat-abb">$0.00</span>
+                    </div>
+                    <div class="border-t border-slate-700 pt-2 mt-2 flex justify-between text-slate-200 font-semibold">
+                        <span>Totaal excl. ABB</span>
+                        <span id="sum-total-excl">$0.00</span>
+                    </div>
+                    <div class="flex justify-between text-amber-300 font-semibold">
+                        <span>Totaal ABB (6% + 8%)</span>
+                        <span id="sum-total-abb">$0.00</span>
+                    </div>
+                    <div class="border-t border-slate-700 pt-2.5 mt-1 flex justify-between text-lg font-extrabold text-white">
+                        <span>Factuurtotaal incl. ABB (USD)</span>
+                        <span id="sum-grand-total" class="text-teal-400">$0.00</span>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2.5">
+                    <button type="button" onclick="closeInvoiceModal()"
+                        class="px-5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                        Annuleren
+                    </button>
+                    <button type="submit"
+                        class="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-sm">
+                        <i class="fas fa-check mr-1.5"></i> Factuur opslaan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: KOST TOEVOEGEN / BEWERKEN ==================== -->
+    <div id="expense-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 id="exp-modal-title" class="text-lg font-extrabold text-slate-900">Nieuwe Kost</h3>
+                <button onclick="closeExpenseModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
+            <form id="expense-form" onsubmit="saveExpense(event)" class="p-6 space-y-4">
+                <input type="hidden" id="exp-edit-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Datum</label>
+                    <input type="date" id="exp-date" required
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Omschrijving</label>
+                    <input type="text" id="exp-desc" required placeholder="Bijv. Tanken bedrijfsauto"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Leverancier</label>
+                    <input type="text" id="exp-supplier" placeholder="Bijv. Kooyman / Curoil"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Categorie</label>
+                        <select id="exp-category" required
+                            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                            <option value="Benzinekosten">Benzinekosten</option>
+                            <option value="Materialen">Materialen</option>
+                            <option value="Gereedschap">Gereedschap</option>
+                            <option value="Onderhoud/Voertuig">Onderhoud/Voertuig</option>
+                            <option value="Telefoon & Internet">Telefoon & Internet</option>
+                            <option value="Overig">Overig</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Bedrag (USD)</label>
+                        <input type="number" id="exp-amount" step="0.01" min="0.01" required placeholder="0.00"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-rose-500">
+                    </div>
+                </div>
+                <!-- Kassabon uploadveld -->
+                <div class="pt-1">
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">
+                        Kassabon toevoegen <span class="font-normal normal-case text-slate-400">(optioneel, foto of PDF)</span>
+                    </label>
+                    <label class="flex items-center justify-center gap-2 w-full px-3.5 py-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 hover:border-rose-300 text-xs font-semibold text-slate-600 cursor-pointer transition-colors">
+                        <i class="fas fa-camera text-rose-500 text-sm"></i>
+                        <span>Kies foto of PDF van kassabon</span>
+                        <input type="file" id="exp-receipt-input" accept="image/*,application/pdf" onchange="handleReceiptUpload(event)" class="hidden">
+                    </label>
+                    <div id="exp-receipt-preview-wrap" class="hidden mt-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <img id="exp-receipt-preview-img" src="" alt="Preview bon" class="hidden w-12 h-12 rounded-lg object-cover border border-slate-200 bg-white shrink-0">
+                            <div id="exp-receipt-preview-pdf" class="hidden w-12 h-12 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                                <i class="fas fa-file-pdf text-xl"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p id="exp-receipt-name" class="text-xs font-bold text-slate-800 truncate"></p>
+                                <p class="text-[11px] text-slate-500">Geselecteerde bijlage</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="removePendingReceipt()" class="px-2.5 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold shrink-0 transition-colors">
+                            <i class="fas fa-trash-alt mr-1"></i> Verwijder
+                        </button>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeExpenseModal()"
+                        class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                        Annuleren
+                    </button>
+                    <button type="submit"
+                        class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm">
+                        Kost opslaan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: A4 PRINT / PDF FACTUUR ==================== -->
+    <div id="print-modal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[94vh] overflow-y-auto">
+            <div class="px-5 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50 sticky top-0 z-10 no-print">
+                <span class="text-sm font-bold text-slate-700"><i class="fas fa-file-pdf text-rose-500 mr-1.5"></i> Invoice Preview (A4)</span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="print-wa-btn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors">
+                        <i class="fab fa-whatsapp"></i> WhatsApp
+                    </button>
+                    <button id="print-email-btn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 transition-colors">
+                        <i class="fas fa-envelope"></i> Email
+                    </button>
+                    <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors">
+                        <i class="fas fa-print"></i> Save as PDF / Print
+                    </button>
+                    <button onclick="closePrintModal()" title="Close" aria-label="Close" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-800 text-xs font-bold flex items-center gap-1 transition-colors">
+                        <i class="fas fa-times"></i> Close
+                    </button>
+                </div>
+            </div>
+            <div id="print-invoice-area" class="p-8 sm:p-10 bg-white space-y-6"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: KASSABON BEKIJKEN ==================== -->
+    <div id="receipt-modal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50 shrink-0">
+                <div class="min-w-0">
+                    <h3 id="receipt-modal-title" class="text-sm font-extrabold text-slate-900 truncate">Kassabon</h3>
+                    <p id="receipt-modal-filename" class="text-[11px] text-slate-500 truncate"></p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a id="receipt-download-btn" href="#" download="kassabon"
+                        class="px-3.5 py-2 rounded-xl bg-[#0097A7] hover:bg-[#007c8a] text-white text-xs font-bold flex items-center gap-1.5 transition-colors">
+                        <i class="fas fa-download"></i> Download
+                    </a>
+                    <button type="button" onclick="closeReceiptModal()"
+                        class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition-colors">
+                        <i class="fas fa-times mr-1"></i> Sluiten
+                    </button>
+                </div>
+            </div>
+            <div id="receipt-modal-body" class="p-4 sm:p-6 overflow-auto bg-slate-100 flex-1 flex items-center justify-center min-h-[300px]"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: BEVESTIGING ==================== -->
+    <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4">
+            <h3 id="confirm-title" class="text-lg font-extrabold text-slate-900">Bevestigen</h3>
+            <p id="confirm-msg" class="text-sm text-slate-600"></p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                    Annuleren
+                </button>
+                <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">
+                    Bevestigen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast melding -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden no-print">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2.5 border border-slate-700">
+            <i class="fas fa-check-circle text-teal-400"></i>
+            <span id="toast-msg">Opgeslagen</span>
+        </div>
+    </div>
+
+    <script>
+        // ==================== CONSTANTEN & STANDAARDDATA ====================
+        const STORAGE_KEY = 'postmus_island_services_boekhouding_v2';
+        const RESET_ZERO_FLAG = 'pis_reset_zero_v1';
+        // Permanent ingebouwd, high-precision inline SVG logo exact gebaseerd op image_6a33f6c8_4.jpg
+        const DEFAULT_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280">
+  <rect width="400" height="280" fill="#ffffff"/>
+  <g transform="translate(200, 102)">
+    <!-- Buitenste turquoise boog linksboven -->
+    <path d="M -28,-66 A 70,70 0 0,0 -67,18 C -60,2 -46,-14 -24,-22 C -46,-12 -59,6 -60,24 A 70,70 0 0,0 12,68 C -16,66 -38,48 -42,26 C -26,50 4,62 34,54 C 46,48 56,36 62,22 A 70,70 0 0,0 68,-6 C 60,12 46,24 28,28 C 6,34 -14,22 -24,2 C -34,-18 -20,-42 -4,-52 C -12,-58 -20,-63 -28,-66 Z" fill="#0097A7"/>
+    <!-- Hoofdgolf links & onder (Turquoise #0097A7) -->
+    <path d="M -68,14 C -58,-22 -20,-34 10,-16 C 18,-10 14,2 4,0 C -8,-2 -18,6 -20,18 C -22,36 -2,52 24,50 C 42,48 58,36 68,16 C 58,52 26,74 -12,70 C -44,66 -68,42 -68,14 Z" fill="#0097A7"/>
+    <!-- Tweede golflijn voor vloeiend reliëf -->
+    <path d="M -56,24 C -40,-4 -10,-10 10,8 C 22,20 40,22 54,12 C 42,32 16,42 -8,34 C -26,28 -40,26 -56,24 Z" fill="#ffffff" opacity="0.96"/>
+    <path d="M -46,28 C -30,6 -4,4 14,18 C 26,28 42,28 52,20 C 40,36 16,44 -8,36 C -22,32 -34,30 -46,28 Z" fill="#0097A7"/>
+    <!-- Witte waterdruppel-contour genesteld in de linkerbocht van de golf -->
+    <path d="M -32,6 C -32,6 -45,24 -45,35 A 13,13 0 0,0 -19,35 C -19,24 -32,6 -32,6 Z" fill="#ffffff"/>
+    <path d="M -32,14 C -32,14 -40,26 -40,34 A 8,8 0 0,0 -24,34 C -24,26 -32,14 -32,14 Z" fill="#0097A7"/>
+    <path d="M -35.5,32 A 5,5 0 0,0 -30,38" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+    <!-- Huis-silhouet boven de golf (Deep Navy #0B253A) -->
+    <path d="M -46,-30 L -14,-55 L 18,-30 L 14,-24 L -14,-46 L -42,-24 Z" fill="#0B253A"/>
+    <rect x="-36" y="-29" width="6" height="19" fill="#0B253A"/>
+    <rect x="2" y="-29" width="6" height="19" fill="#0B253A"/>
+    <!-- Klein gewelfd/geruit raam -->
+    <path d="M -21,-30 A 7,7 0 0,1 -7,-30 L -7,-22 L -21,-22 Z" fill="#0B253A"/>
+    <line x1="-14" y1="-37" x2="-14" y2="-22" stroke="#ffffff" stroke-width="1.6"/>
+    <line x1="-21" y1="-29" x2="-7" y2="-29" stroke="#ffffff" stroke-width="1.6"/>
+    <!-- Diagonaal geplaatste steeksleutel rechtsonder in de golf (Deep Navy #0B253A) -->
+    <g transform="translate(22, 16) rotate(-38)">
+      <rect x="-4.5" y="-2" width="9" height="32" rx="3" fill="#0B253A"/>
+      <path d="M -10,-12 A 11,11 0 1,0 10,-12 L 4.5,-3 L -4.5,-3 Z" fill="#0B253A"/>
+    </g>
+    <!-- Koraalkleurig palmblad langs de rechter buitenrand (Coral #F07157) -->
+    <path d="M 14,68 C 46,40 58,-16 24,-66" fill="none" stroke="#F07157" stroke-width="4.5" stroke-linecap="round"/>
+    <!-- Rechter blaadjes -->
+    <path d="M 34,-54 C 46,-58 55,-55 62,-48 C 51,-46 42,-47 34,-54 Z" fill="#F07157"/>
+    <path d="M 41,-37 C 54,-42 64,-38 71,-30 C 59,-28 49,-29 41,-37 Z" fill="#F07157"/>
+    <path d="M 45,-18 C 58,-22 69,-18 75,-9 C 62,-7 52,-10 45,-18 Z" fill="#F07157"/>
+    <path d="M 45,2 C 58,-2 68,3 72,12 C 60,12 51,9 45,2 Z" fill="#F07157"/>
+    <path d="M 40,21 C 52,18 62,23 65,32 C 54,31 45,28 40,21 Z" fill="#F07157"/>
+    <!-- Linker blaadjes -->
+    <path d="M 29,-50 C 18,-55 12,-62 8,-70 C 19,-66 26,-59 29,-50 Z" fill="#F07157"/>
+    <path d="M 36,-33 C 24,-37 16,-43 11,-51 C 23,-47 31,-41 36,-33 Z" fill="#F07157"/>
+    <path d="M 40,-14 C 27,-18 19,-24 14,-32 C 26,-28 35,-22 40,-14 Z" fill="#F07157"/>
+    <path d="M 39,5 C 27,1 20,-5 16,-13 C 27,-9 35,-3 39,5 Z" fill="#F07157"/>
+  </g>
+  <!-- Gecentreerde, gestapelde typografie -->
+  <text x="200" y="214" text-anchor="middle" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="42" letter-spacing="3.5" fill="#0B253A">POSTMUS</text>
+  <text x="200" y="241" text-anchor="middle" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-weight="600" font-size="18" letter-spacing="5" fill="#0B253A">ISLAND SERVICES</text>
+  <text x="200" y="261" text-anchor="middle" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-weight="500" font-size="9.5" letter-spacing="1.8" fill="#0B253A">MAINTENANCE • POOL • AIRCO • REPAIR</text>
+</svg>`;
+        const DEFAULT_LOGO_DATA_URI = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(DEFAULT_LOGO_SVG);
+        const ABB_LABOR_RATE = 0.06; // 6% ABB op uurloon
+        const ABB_MAT_RATE = 0.08;   // 8% ABB op materialen
+        const EXPENSE_CATEGORIES = [
+            'Benzinekosten',
+            'Materialen',
+            'Gereedschap',
+            'Onderhoud/Voertuig',
+            'Telefoon & Internet',
+            'Overig'
+        ];
+        const DEFAULT_SETTINGS = {
+            name: 'Postmus Island Services',
+            address: 'Kaya Skorpio 20, Kralendijk, Bonaire',
+            phone: '+599 7704503',
+            email: '',
+            defaultHourlyRate: 45,
+            bank: 'MCB Bonaire • USD Account • Payment due within 14 days of invoice date.',
+            logo: '',
+            gsheetUrl: '',
+            gsheetAutoSync: false,
+            gsheetLastSync: ''
+        };
+
+        function createEmptyData() {
+            return {
+                settings: { ...DEFAULT_SETTINGS },
+                invoices: [],
+                expenses: []
+            };
+        }
+
+        // ==================== STATE ====================
+        let selectedYear = 2027;
+        let currentTab = 'dashboard';
+        let monthlyChart = null;
+        let multiYearChart = null;
+        let confirmCallback = null;
+        let pendingReceipt = { data: null, name: null, type: null };
+        let appData = loadData();
+
+        function loadData() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) {
+                const empty = createEmptyData();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(empty));
+                localStorage.setItem(RESET_ZERO_FLAG, 'true');
+                return empty;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                parsed.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+                if (!parsed.settings.name) parsed.settings.name = DEFAULT_SETTINGS.name;
+                if (!parsed.settings.address) parsed.settings.address = DEFAULT_SETTINGS.address;
+                if (!parsed.settings.phone) parsed.settings.phone = DEFAULT_SETTINGS.phone;
+                // Migrate legacy Dutch default payment instructions to English
+                if (parsed.settings.bank && /rekening|Betaling binnen 14 dagen|factuurdatum|factuurnummer/i.test(parsed.settings.bank)) {
+                    parsed.settings.bank = DEFAULT_SETTINGS.bank;
+                }
+                // Vergrendel logo op DEFAULT_LOGO_DATA_URI tenzij gebruiker expliciet een eigen base64-afbeelding heeft geüpload
+                const storedLogo = parsed.settings.logo || parsed.settings.logoData || '';
+                if (!storedLogo || !storedLogo.startsWith('data:image/')) {
+                    parsed.settings.logo = '';
+                } else {
+                    parsed.settings.logo = storedLogo;
+                }
+                if (!Array.isArray(parsed.invoices)) parsed.invoices = [];
+                if (!Array.isArray(parsed.expenses)) parsed.expenses = [];
+                // Eenmalige automatische reset zodat alle jaren schoon op $0.00 starten (met behoud van bedrijfsinstellingen)
+                if (!localStorage.getItem(RESET_ZERO_FLAG)) {
+                    parsed.invoices = [];
+                    parsed.expenses = [];
+                    localStorage.setItem(RESET_ZERO_FLAG, 'true');
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+                }
+                return parsed;
+            } catch {
+                const empty = createEmptyData();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(empty));
+                return empty;
+            }
+        }
+
+        function saveData(skipAutoSync = false) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            if (!skipAutoSync && appData.settings.gsheetUrl && appData.settings.gsheetAutoSync) {
+                pushToGSheet(true);
+            }
+        }
+
+        // ==================== BEREKENINGEN ====================
+        function calcInvoice(inv) {
+            const hours = parseFloat(inv.laborHours) || 0;
+            const rate = parseFloat(inv.laborRate) || 0;
+            const laborSub = +(hours * rate).toFixed(2);
+            const laborAbb = +(laborSub * ABB_LABOR_RATE).toFixed(2);
+
+            const mats = Array.isArray(inv.materials) ? inv.materials : [];
+            const matSub = +mats.reduce((s, m) => s + ((parseFloat(m.qty) || 0) * (parseFloat(m.price) || 0)), 0).toFixed(2);
+            const matAbb = +(matSub * ABB_MAT_RATE).toFixed(2);
+
+            const totalExcl = +(laborSub + matSub).toFixed(2);
+            const totalAbb = +(laborAbb + matAbb).toFixed(2);
+            const grandTotal = +(totalExcl + totalAbb).toFixed(2);
+            return { laborSub, laborAbb, matSub, matAbb, totalExcl, totalAbb, grandTotal };
+        }
+
+        function getYearInvoices(year = selectedYear) {
+            return appData.invoices.filter(i => parseInt((i.date || '').split('-')[0], 10) === year);
+        }
+
+        function getYearExpenses(year = selectedYear) {
+            return appData.expenses.filter(e => parseInt((e.date || '').split('-')[0], 10) === year);
+        }
+
+        function formatUSD(amount) {
+            return '$' + Number(amount || 0).toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function escapeHTML(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+        }
+
+        function getStatusBadge(status) {
+            if (status === 'Betaald') return 'bg-emerald-100 text-emerald-700';
+            if (status === 'Openstaand') return 'bg-amber-100 text-amber-700';
+            return 'bg-slate-100 text-slate-600';
+        }
+
+        function getInvoiceStatusEN(status) {
+            if (status === 'Betaald') return 'Paid';
+            if (status === 'Openstaand') return 'Unpaid';
+            if (status === 'Concept') return 'Draft';
+            return status || 'Draft';
+        }
+
+        function formatInvoiceDateEN(dateStr) {
+            if (!dateStr) return '-';
+            const parts = String(dateStr).split('-');
+            if (parts.length !== 3) return dateStr;
+            const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            if (isNaN(d.getTime())) return dateStr;
+            return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        function getActiveLogoSrc() {
+            const custom = appData.settings.logo || appData.settings.logoData || '';
+            return (custom && custom.startsWith('data:')) ? custom : DEFAULT_LOGO_DATA_URI;
+        }
+
+        function updateBranding() {
+            const s = appData.settings;
+            const logoSrc = getActiveLogoSrc();
+            document.getElementById('sidebar-company-name').textContent = s.name;
+            document.getElementById('mobile-company-name').textContent = s.name;
+            document.getElementById('mobile-year-label').textContent = selectedYear;
+            document.getElementById('sidebar-address').innerHTML = `<i class="fas fa-location-dot text-[#F07157] mt-0.5 shrink-0"></i><span>${escapeHTML(s.address)}</span>`;
+            document.getElementById('sidebar-phone').innerHTML = `<i class="fab fa-whatsapp text-[#4dd0e1] shrink-0"></i><span>${escapeHTML(s.phone)}</span>`;
+            document.querySelectorAll('.company-logo-img').forEach(img => {
+                img.src = logoSrc;
+            });
+            updateGSheetStatusUI();
+        }
+
+        function uploadCustomLogo(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showToast('Selecteer een geldig afbeeldingsbestand');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = e => {
+                appData.settings.logo = e.target.result;
+                saveData();
+                updateBranding();
+                showToast('Eigen logo opgeslagen');
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function resetDefaultLogo() {
+            appData.settings.logo = '';
+            saveData();
+            updateBranding();
+            showToast('Standaard logo hersteld');
+        }
+
+        // ==================== NAVIGATIE & JAARKEUZE ====================
+        function toggleSidebar() {
+            const sb = document.getElementById('sidebar');
+            const bd = document.getElementById('sidebar-backdrop');
+            sb.classList.toggle('hidden');
+            bd.classList.toggle('hidden');
+        }
+
+        function changeYear(year) {
+            selectedYear = parseInt(year, 10);
+            document.getElementById('year-select').value = selectedYear;
+            document.getElementById('mobile-year-label').textContent = selectedYear;
+            renderCurrentTab();
+            showToast(`Boekjaar ${selectedYear} geselecteerd`);
+        }
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-gradient-to-r', 'from-[#0097A7]', 'to-[#007c8a]', 'text-white', 'shadow-sm');
+                btn.classList.add('hover:bg-white/10', 'hover:text-white');
+            });
+            const active = document.getElementById(`nav-${tabId}`);
+            active.classList.add('bg-gradient-to-r', 'from-[#0097A7]', 'to-[#007c8a]', 'text-white', 'shadow-sm');
+            active.classList.remove('hover:bg-white/10', 'hover:text-white');
+
+            if (window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.add('hidden');
+                document.getElementById('sidebar-backdrop').classList.add('hidden');
+            }
+            renderCurrentTab();
+        }
+
+        function renderCurrentTab() {
+            if (currentTab === 'dashboard') renderDashboard();
+            if (currentTab === 'invoices') renderInvoices();
+            if (currentTab === 'expenses') renderExpenses();
+            if (currentTab === 'taxes') renderTaxes();
+            if (currentTab === 'multiyear') renderMultiYear();
+            if (currentTab === 'settings') renderSettings();
+        }
+
+        // ==================== 1. DASHBOARD ====================
+        function renderDashboard() {
+            document.getElementById('dash-year-label').textContent = selectedYear;
+            document.getElementById('dash-chart-year').textContent = selectedYear;
+            document.getElementById('dash-recent-year').textContent = selectedYear;
+
+            const invs = getYearInvoices();
+            const exps = getYearExpenses();
+
+            let revenue = 0, abb6 = 0, abb8 = 0;
+            invs.forEach(i => {
+                const c = calcInvoice(i);
+                revenue += c.totalExcl;
+                abb6 += c.laborAbb;
+                abb8 += c.matAbb;
+            });
+            const totalAbb = abb6 + abb8;
+            const totalExp = exps.reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
+            const profit = revenue - totalExp;
+
+            document.getElementById('kpi-revenue').textContent = formatUSD(revenue);
+            document.getElementById('kpi-revenue-sub').textContent = `${invs.length} facturen in ${selectedYear}`;
+            document.getElementById('kpi-expenses').textContent = formatUSD(totalExp);
+            document.getElementById('kpi-expenses-sub').textContent = `${exps.length} uitgaven in ${selectedYear}`;
+            const profitEl = document.getElementById('kpi-profit');
+            profitEl.textContent = formatUSD(profit);
+            profitEl.className = `text-2xl font-extrabold mt-3 ${profit >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+            document.getElementById('kpi-abb').textContent = formatUSD(totalAbb);
+            document.getElementById('kpi-abb-sub').textContent = `6%: ${formatUSD(abb6)} • 8%: ${formatUSD(abb8)}`;
+
+            // Recente facturen
+            const tbody = document.getElementById('dash-recent-invoices');
+            const recent = [...invs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+            if (!recent.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Nog geen facturen voor ${selectedYear}.</td></tr>`;
+            } else {
+                tbody.innerHTML = recent.map(inv => {
+                    const c = calcInvoice(inv);
+                    return `
+                        <tr class="hover:bg-slate-50 transition-colors cursor-pointer" onclick="openPrintInvoice('${inv.id}')">
+                            <td class="py-3 px-4 font-bold text-sky-600">${escapeHTML(inv.number)}</td>
+                            <td class="py-3 px-4 font-medium text-slate-900">${escapeHTML(inv.client)}</td>
+                            <td class="py-3 px-4 text-slate-500">${inv.date}</td>
+                            <td class="py-3 px-4 text-right text-teal-700">${formatUSD(c.laborSub)}</td>
+                            <td class="py-3 px-4 text-right text-amber-700">${formatUSD(c.matSub)}</td>
+                            <td class="py-3 px-4 text-right font-bold text-slate-900">${formatUSD(c.grandTotal)}</td>
+                            <td class="py-3 px-4 text-center">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${getStatusBadge(inv.status)}">${inv.status}</span>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // Maandgrafiek
+            const labels = ['Jan', 'Feb', 'Mrt', 'Apr', 'Mei', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dec'];
+            const revByMonth = Array(12).fill(0);
+            const expByMonth = Array(12).fill(0);
+            invs.forEach(i => {
+                const m = parseInt(i.date.split('-')[1], 10) - 1;
+                if (m >= 0 && m < 12) revByMonth[m] += calcInvoice(i).totalExcl;
+            });
+            exps.forEach(e => {
+                const m = parseInt(e.date.split('-')[1], 10) - 1;
+                if (m >= 0 && m < 12) expByMonth[m] += parseFloat(e.amount) || 0;
+            });
+
+            const ctx = document.getElementById('monthlyChart').getContext('2d');
+            if (monthlyChart) monthlyChart.destroy();
+            monthlyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        { label: 'Omzet (excl. ABB)', data: revByMonth, backgroundColor: '#0284c7', borderRadius: 6 },
+                        { label: 'Kosten', data: expByMonth, backgroundColor: '#f43f5e', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } },
+                        tooltip: { callbacks: { label: c => `${c.dataset.label}: ${formatUSD(c.raw)}` } }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { callback: v => '$' + v }, grid: { color: '#f1f5f9' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // ==================== 2. FACTUREN ====================
+        function renderInvoices() {
+            document.getElementById('inv-year-label').textContent = selectedYear;
+            const search = (document.getElementById('inv-search').value || '').toLowerCase();
+            const statusFilter = document.getElementById('inv-status-filter').value;
+
+            let invs = getYearInvoices().sort((a, b) => b.date.localeCompare(a.date));
+            if (search) {
+                invs = invs.filter(i => i.number.toLowerCase().includes(search) || i.client.toLowerCase().includes(search));
+            }
+            if (statusFilter !== 'ALL') {
+                invs = invs.filter(i => i.status === statusFilter);
+            }
+
+            const tbody = document.getElementById('invoices-table-body');
+            if (!invs.length) {
+                tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400">Geen facturen gevonden voor ${selectedYear}.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = invs.map(inv => {
+                const c = calcInvoice(inv);
+                return `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="py-3.5 px-4 font-bold text-sky-600 whitespace-nowrap">${escapeHTML(inv.number)}</td>
+                        <td class="py-3.5 px-4 font-medium text-slate-900">${escapeHTML(inv.client)}</td>
+                        <td class="py-3.5 px-4 text-slate-500 whitespace-nowrap">${inv.date}</td>
+                        <td class="py-3.5 px-4 text-right text-teal-700 font-medium">${formatUSD(c.laborSub)}</td>
+                        <td class="py-3.5 px-4 text-right text-amber-700 font-medium">${formatUSD(c.matSub)}</td>
+                        <td class="py-3.5 px-4 text-right font-semibold text-amber-800">${formatUSD(c.totalAbb)}</td>
+                        <td class="py-3.5 px-4 text-right font-extrabold text-slate-900">${formatUSD(c.grandTotal)}</td>
+                        <td class="py-3.5 px-4 text-center">
+                            <button onclick="toggleInvoiceStatus('${inv.id}')" title="Klik om status te wisselen (Openstaand / Betaald)"
+                                class="px-2.5 py-1 rounded-full text-xs font-bold cursor-pointer hover:opacity-80 ${getStatusBadge(inv.status)}">
+                                ${inv.status}
+                            </button>
+                        </td>
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
+                            <button onclick="openPrintInvoice('${inv.id}')" title="Opslaan als PDF / Afdrukken"
+                                class="p-2 text-sky-600 hover:bg-sky-50 rounded-lg"><i class="fas fa-file-pdf"></i></button>
+                            <button onclick="sendWhatsApp('${inv.id}')" title="Verstuur via WhatsApp"
+                                class="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg"><i class="fab fa-whatsapp"></i></button>
+                            <button onclick="sendEmail('${inv.id}')" title="Verstuur via E-mail"
+                                class="p-2 text-slate-600 hover:bg-slate-100 rounded-lg"><i class="fas fa-envelope"></i></button>
+                            <button onclick="openEditInvoiceModal('${inv.id}')" title="Bewerken"
+                                class="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg"><i class="fas fa-pen"></i></button>
+                            <button onclick="openConfirmModal('Factuur verwijderen?', 'Weet je zeker dat je factuur ${escapeHTML(inv.number)} wilt verwijderen?', () => deleteInvoice('${inv.id}'))" title="Verwijderen"
+                                class="p-2 text-rose-500 hover:bg-rose-50 rounded-lg"><i class="fas fa-trash-alt"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openPrintInvoice(id) {
+            const inv = appData.invoices.find(i => i.id === id);
+            if (!inv) return;
+
+            document.getElementById('print-wa-btn').onclick = () => sendWhatsApp(id);
+            document.getElementById('print-email-btn').onclick = () => sendEmail(id);
+
+            document.getElementById('print-invoice-area').innerHTML = buildInvoiceHTML(inv);
+            document.getElementById('print-modal').classList.remove('hidden');
+        }
+
+        function closePrintModal() {
+            document.getElementById('print-modal').classList.add('hidden');
+        }
+
+        function generateInvoiceNumber(year = selectedYear) {
+            const prefix = `${year}-`;
+            const nums = appData.invoices
+                .filter(i => i.number && i.number.startsWith(prefix))
+                .map(i => parseInt(i.number.replace(prefix, ''), 10))
+                .filter(n => !isNaN(n));
+            const next = nums.length ? Math.max(...nums) + 1 : 1;
+            return `${prefix}${String(next).padStart(3, '0')}`;
+        }
+
+        function addMaterialRow(mat = { desc: '', qty: 1, price: '' }) {
+            const list = document.getElementById('inv-materials-list');
+            const row = document.createElement('div');
+            row.className = 'mat-row grid grid-cols-12 gap-2 items-center';
+            row.innerHTML = `
+                <input type="text" placeholder="Omschrijving materiaal" value="${escapeHTML(mat.desc)}"
+                    class="mat-desc col-span-6 px-3 py-2 rounded-xl border border-amber-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <input type="number" min="0" step="0.1" value="${mat.qty}" oninput="updateInvoiceTotals()" placeholder="Aantal"
+                    class="mat-qty col-span-2 px-2 py-2 rounded-xl border border-amber-200 bg-white text-sm text-right focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <input type="number" min="0" step="0.01" value="${mat.price}" oninput="updateInvoiceTotals()" placeholder="Prijs $"
+                    class="mat-price col-span-3 px-2 py-2 rounded-xl border border-amber-200 bg-white text-sm text-right focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <button type="button" onclick="this.closest('.mat-row').remove(); updateInvoiceTotals();"
+                    class="col-span-1 text-slate-400 hover:text-rose-500 text-center p-1"><i class="fas fa-times"></i></button>
+            `;
+            list.appendChild(row);
+        }
+
+        function updateInvoiceTotals() {
+            const hours = parseFloat(document.getElementById('inv-labor-hours').value) || 0;
+            const rate = parseFloat(document.getElementById('inv-labor-rate').value) || 0;
+            const laborSub = +(hours * rate).toFixed(2);
+            const laborAbb = +(laborSub * ABB_LABOR_RATE).toFixed(2);
+
+            let matSub = 0;
+            document.querySelectorAll('.mat-row').forEach(row => {
+                const qty = parseFloat(row.querySelector('.mat-qty').value) || 0;
+                const price = parseFloat(row.querySelector('.mat-price').value) || 0;
+                matSub += qty * price;
+            });
+            matSub = +matSub.toFixed(2);
+            const matAbb = +(matSub * ABB_MAT_RATE).toFixed(2);
+
+            const totalExcl = +(laborSub + matSub).toFixed(2);
+            const totalAbb = +(laborAbb + matAbb).toFixed(2);
+            const grandTotal = +(totalExcl + totalAbb).toFixed(2);
+
+            document.getElementById('prev-labor-sub').textContent = formatUSD(laborSub);
+            document.getElementById('prev-labor-abb').textContent = formatUSD(laborAbb);
+            document.getElementById('prev-mat-sub').textContent = formatUSD(matSub);
+            document.getElementById('prev-mat-abb').textContent = formatUSD(matAbb);
+
+            document.getElementById('sum-labor-sub').textContent = formatUSD(laborSub);
+            document.getElementById('sum-labor-abb').textContent = formatUSD(laborAbb);
+            document.getElementById('sum-mat-sub').textContent = formatUSD(matSub);
+            document.getElementById('sum-mat-abb').textContent = formatUSD(matAbb);
+            document.getElementById('sum-total-excl').textContent = formatUSD(totalExcl);
+            document.getElementById('sum-total-abb').textContent = formatUSD(totalAbb);
+            document.getElementById('sum-grand-total').textContent = formatUSD(grandTotal);
+        }
+
+        function openNewInvoiceModal() {
+            document.getElementById('inv-modal-title').textContent = `Nieuwe Factuur (${selectedYear})`;
+            document.getElementById('invoice-form').reset();
+            document.getElementById('inv-edit-id').value = '';
+            document.getElementById('inv-number').value = generateInvoiceNumber(selectedYear);
+            document.getElementById('inv-date').value = `${selectedYear}-01-15`;
+            document.getElementById('inv-due-date').value = `${selectedYear}-01-29`;
+            document.getElementById('inv-labor-rate').value = appData.settings.defaultHourlyRate;
+            document.getElementById('inv-labor-hours').value = 0;
+            document.getElementById('inv-materials-list').innerHTML = '';
+            addMaterialRow();
+            updateInvoiceTotals();
+            document.getElementById('invoice-modal').classList.remove('hidden');
+        }
+
+        function openEditInvoiceModal(id) {
+            const inv = appData.invoices.find(i => i.id === id);
+            if (!inv) return;
+            document.getElementById('inv-modal-title').textContent = `Factuur bewerken (${inv.number})`;
+            document.getElementById('inv-edit-id').value = inv.id;
+            document.getElementById('inv-number').value = inv.number;
+            document.getElementById('inv-date').value = inv.date;
+            document.getElementById('inv-due-date').value = inv.dueDate || inv.date;
+            document.getElementById('inv-status').value = inv.status;
+            document.getElementById('inv-client').value = inv.client;
+            document.getElementById('inv-client-email').value = inv.clientEmail || '';
+            document.getElementById('inv-client-phone').value = inv.clientPhone || '';
+            document.getElementById('inv-labor-desc').value = inv.laborDesc || '';
+            document.getElementById('inv-labor-hours').value = inv.laborHours || 0;
+            document.getElementById('inv-labor-rate').value = inv.laborRate ?? appData.settings.defaultHourlyRate;
+            const list = document.getElementById('inv-materials-list');
+            list.innerHTML = '';
+            if (Array.isArray(inv.materials) && inv.materials.length) {
+                inv.materials.forEach(m => addMaterialRow(m));
+            } else {
+                addMaterialRow();
+            }
+            updateInvoiceTotals();
+            document.getElementById('invoice-modal').classList.remove('hidden');
+        }
+
+        function closeInvoiceModal() {
+            document.getElementById('invoice-modal').classList.add('hidden');
+        }
+
+        function saveInvoice(e) {
+            e.preventDefault();
+            const editId = document.getElementById('inv-edit-id').value;
+            const materials = [];
+            document.querySelectorAll('.mat-row').forEach(row => {
+                const desc = row.querySelector('.mat-desc').value.trim();
+                const qty = parseFloat(row.querySelector('.mat-qty').value) || 0;
+                const price = parseFloat(row.querySelector('.mat-price').value) || 0;
+                if (desc && qty > 0) materials.push({ desc, qty, price });
+            });
+
+            const dateVal = document.getElementById('inv-date').value;
+            const invObj = {
+                id: editId || ('inv_' + Date.now()),
+                number: document.getElementById('inv-number').value.trim(),
+                date: dateVal,
+                dueDate: document.getElementById('inv-due-date').value,
+                status: document.getElementById('inv-status').value,
+                client: document.getElementById('inv-client').value.trim(),
+                clientEmail: document.getElementById('inv-client-email').value.trim(),
+                clientPhone: document.getElementById('inv-client-phone').value.trim(),
+                laborDesc: document.getElementById('inv-labor-desc').value.trim(),
+                laborHours: parseFloat(document.getElementById('inv-labor-hours').value) || 0,
+                laborRate: parseFloat(document.getElementById('inv-labor-rate').value) || 0,
+                materials
+            };
+
+            if (editId) {
+                const idx = appData.invoices.findIndex(i => i.id === editId);
+                if (idx > -1) appData.invoices[idx] = invObj;
+            } else {
+                appData.invoices.push(invObj);
+            }
+
+            saveData();
+            closeInvoiceModal();
+            const yr = parseInt(dateVal.split('-')[0], 10);
+            if (yr >= 2026 && yr <= 2030 && yr !== selectedYear) {
+                selectedYear = yr;
+                document.getElementById('year-select').value = selectedYear;
+                document.getElementById('mobile-year-label').textContent = selectedYear;
+            }
+            renderCurrentTab();
+            showToast(editId ? 'Factuur bijgewerkt' : 'Factuur opgeslagen');
+        }
+
+        function toggleInvoiceStatus(id) {
+            const inv = appData.invoices.find(i => i.id === id);
+            if (!inv) return;
+            inv.status = inv.status === 'Betaald' ? 'Openstaand' : 'Betaald';
+            saveData();
+            renderInvoices();
+            showToast(`Status gewijzigd naar ${inv.status}`);
+        }
+
+        function deleteInvoice(id) {
+            appData.invoices = appData.invoices.filter(i => i.id !== id);
+            saveData();
+            renderCurrentTab();
+            showToast('Factuur verwijderd');
+        }
+
+        // ==================== WHATSAPP, EMAIL & A4 PDF ====================
+        function buildInvoiceMessageText(inv) {
+            const s = appData.settings;
+            const c = calcInvoice(inv);
+            let txt = `Hello ${inv.client},\n\n`;
+            txt += `Please find below the invoice summary from ${s.name}:\n`;
+            txt += `Invoice Number: ${inv.number}\n`;
+            txt += `Invoice Date: ${formatInvoiceDateEN(inv.date)} (Due Date: ${formatInvoiceDateEN(inv.dueDate)})\n\n`;
+            if (c.laborSub > 0) {
+                txt += `• Labor / Services (${inv.laborHours} hrs × ${formatUSD(inv.laborRate)}): ${formatUSD(c.laborSub)} (+ 6% ABB: ${formatUSD(c.laborAbb)})\n`;
+            }
+            if (c.matSub > 0) {
+                txt += `• Materials: ${formatUSD(c.matSub)} (+ 8% ABB: ${formatUSD(c.matAbb)})\n`;
+            }
+            txt += `\nSubtotal (excl. ABB): ${formatUSD(c.totalExcl)}\n`;
+            txt += `Total ABB Tax (6% + 8%): ${formatUSD(c.totalAbb)}\n`;
+            txt += `Total Due: ${formatUSD(c.grandTotal)} USD\n\n`;
+            if (s.bank) txt += `Payment Details: ${s.bank}\n\n`;
+            txt += `Best regards,\n${s.name}\n${s.address}\nTel / WhatsApp: ${s.phone}`;
+            return txt;
+        }
+
+        function sendWhatsApp(id) {
+            const inv = appData.invoices.find(i => i.id === id);
+            if (!inv) return;
+            const phone = (inv.clientPhone || '').replace(/[^\d]/g, '');
+            const text = encodeURIComponent(buildInvoiceMessageText(inv));
+            const url = phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`;
+            window.open(url, '_blank');
+        }
+
+        function sendEmail(id) {
+            const inv = appData.invoices.find(i => i.id === id);
+            if (!inv) return;
+            const subject = encodeURIComponent(`Invoice #${inv.number} – ${appData.settings.name}`);
+            const body = encodeURIComponent(buildInvoiceMessageText(inv));
+            window.location.href = `mailto:${inv.clientEmail || ''}?subject=${subject}&body=${body}`;
+        }
+
+        function buildInvoiceHTML(inv) {
+            const s = appData.settings;
+            const c = calcInvoice(inv);
+            const logoSrc = getActiveLogoSrc();
+            const statusEN = getInvoiceStatusEN(inv.status);
+
+            const matRows = (inv.materials || []).map(m => `
+                <tr class="border-b border-slate-100">
+                    <td class="py-2.5 text-slate-800">${escapeHTML(m.desc || 'No description')}</td>
+                    <td class="py-2.5 text-right text-slate-600">${m.qty}</td>
+                    <td class="py-2.5 text-right text-slate-600">${formatUSD(m.price)}</td>
+                    <td class="py-2.5 text-right font-semibold text-slate-900">${formatUSD(m.qty * m.price)}</td>
+                </tr>
+            `).join('');
+
+            return `
+                <div class="flex flex-col sm:flex-row justify-between items-start gap-6 border-b-2 border-[#0B253A] pb-6">
+                    <div class="flex items-start gap-4">
+                        <div class="rounded-2xl bg-white border border-slate-200 p-2 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+                            <img src="${logoSrc}" alt="${escapeHTML(s.name)}" style="max-height: 90px; object-fit: contain;" class="w-auto h-auto">
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-extrabold text-[#0B253A] tracking-tight">${escapeHTML(s.name)}</h1>
+                            <p class="text-sm text-slate-600 mt-1">${escapeHTML(s.address)}</p>
+                            <p class="text-sm text-slate-600">Tel & WhatsApp: ${escapeHTML(s.phone)}</p>
+                            ${s.email ? `<p class="text-sm text-slate-600">Email: ${escapeHTML(s.email)}</p>` : ''}
+                        </div>
+                    </div>
+                    <div class="sm:text-right space-y-1 shrink-0">
+                        <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-[#0097A7]/15 text-[#007c8a]">Invoice</span>
+                        <p class="text-xl font-extrabold text-[#0B253A]">#${escapeHTML(inv.number)}</p>
+                        <p class="text-xs text-slate-500">Invoice Date: <strong>${formatInvoiceDateEN(inv.date)}</strong></p>
+                        <p class="text-xs text-slate-500">Due Date: <strong>${formatInvoiceDateEN(inv.dueDate)}</strong></p>
+                        <p class="text-xs font-bold mt-1"><span class="px-2 py-0.5 rounded-full ${getStatusBadge(inv.status)}">${statusEN}</span></p>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Bill To</p>
+                    <p class="text-base font-bold text-slate-900 mt-0.5">${escapeHTML(inv.client || 'No client specified')}</p>
+                    ${inv.clientEmail ? `<p class="text-xs text-slate-600">${escapeHTML(inv.clientEmail)}</p>` : ''}
+                    ${inv.clientPhone ? `<p class="text-xs text-slate-600">Tel / WhatsApp: ${escapeHTML(inv.clientPhone)}</p>` : ''}
+                </div>
+
+                ${c.laborSub > 0 ? `
+                <div>
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-teal-800 bg-teal-50 px-3 py-1.5 rounded-lg mb-2 flex justify-between">
+                        <span>Labor / Services</span><span>6% ABB</span>
+                    </h3>
+                    <table class="w-full text-sm border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-[11px] uppercase text-slate-500">
+                                <th class="py-1.5 text-left">Description</th>
+                                <th class="py-1.5 text-right">Hours</th>
+                                <th class="py-1.5 text-right">Unit Price</th>
+                                <th class="py-1.5 text-right">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-b border-slate-100">
+                                <td class="py-2.5 text-slate-800">${escapeHTML(inv.laborDesc || 'Labor / Services')}</td>
+                                <td class="py-2.5 text-right text-slate-600">${inv.laborHours}</td>
+                                <td class="py-2.5 text-right text-slate-600">${formatUSD(inv.laborRate)}</td>
+                                <td class="py-2.5 text-right font-semibold text-slate-900">${formatUSD(c.laborSub)}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>` : ''}
+
+                ${c.matSub > 0 ? `
+                <div>
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-800 bg-amber-50 px-3 py-1.5 rounded-lg mb-2 flex justify-between">
+                        <span>Materials</span><span>8% ABB</span>
+                    </h3>
+                    <table class="w-full text-sm border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-[11px] uppercase text-slate-500">
+                                <th class="py-1.5 text-left">Description</th>
+                                <th class="py-1.5 text-right">Qty</th>
+                                <th class="py-1.5 text-right">Unit Price</th>
+                                <th class="py-1.5 text-right">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>${matRows}</tbody>
+                    </table>
+                </div>` : ''}
+
+                <div class="flex justify-end pt-2">
+                    <div class="w-full sm:w-72 space-y-1.5 text-sm bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <div class="flex justify-between text-slate-600"><span>Labor Subtotal</span><span>${formatUSD(c.laborSub)}</span></div>
+                        <div class="flex justify-between text-teal-700"><span>ABB Tax 6% (Labor)</span><span>${formatUSD(c.laborAbb)}</span></div>
+                        <div class="flex justify-between text-slate-600"><span>Materials Subtotal</span><span>${formatUSD(c.matSub)}</span></div>
+                        <div class="flex justify-between text-amber-700"><span>ABB Tax 8% (Materials)</span><span>${formatUSD(c.matAbb)}</span></div>
+                        <div class="flex justify-between text-slate-800 font-semibold pt-2 border-t border-slate-200"><span>Subtotal (excl. ABB)</span><span>${formatUSD(c.totalExcl)}</span></div>
+                        <div class="flex justify-between text-slate-800 font-semibold"><span>Total ABB Tax</span><span>${formatUSD(c.totalAbb)}</span></div>
+                        <div class="flex justify-between text-lg font-extrabold text-slate-900 pt-2 border-t-2 border-slate-900"><span>Total Due (USD)</span><span>${formatUSD(c.grandTotal)}</span></div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-200 text-xs text-slate-500 space-y-1">
+                    <p><strong>Payment Details:</strong> ${escapeHTML(s.bank || 'No payment details provided.')}</p>
+                    <p>Thank you for your business with <strong>${escapeHTML(s.name)}</strong>!</p>
+                </div>
+            `;
+        }
+
+        // ==================== 3. KOSTEN ====================
+        function renderExpenses() {
+            document.getElementById('exp-year-label').textContent = selectedYear;
+            const yearExps = getYearExpenses();
+            const catFilter = document.getElementById('exp-cat-filter').value;
+
+            // Totaalkaarten per categorie
+            const cardsEl = document.getElementById('expense-category-cards');
+            cardsEl.innerHTML = EXPENSE_CATEGORIES.map(cat => {
+                const total = yearExps.filter(e => e.category === cat).reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
+                const active = catFilter === cat ? 'ring-2 ring-rose-500 border-rose-300' : 'border-slate-200';
+                return `
+                    <button onclick="document.getElementById('exp-cat-filter').value = '${catFilter === cat ? 'ALL' : cat}'; renderExpenses();"
+                        class="text-left bg-white p-3.5 rounded-xl border ${active} shadow-sm hover:shadow transition-all">
+                        <p class="text-[11px] font-bold text-slate-500 truncate">${cat}</p>
+                        <p class="text-base font-extrabold text-slate-900 mt-1">${formatUSD(total)}</p>
+                    </button>
+                `;
+            }).join('');
+
+            let list = [...yearExps].sort((a, b) => b.date.localeCompare(a.date));
+            if (catFilter !== 'ALL') list = list.filter(e => e.category === catFilter);
+
+            const filteredTotal = list.reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
+            document.getElementById('exp-filtered-total').textContent = formatUSD(filteredTotal);
+
+            const tbody = document.getElementById('expenses-table-body');
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">Geen kosten gevonden voor ${selectedYear}.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map(e => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-3.5 px-4 text-slate-500 whitespace-nowrap">${e.date}</td>
+                    <td class="py-3.5 px-4 font-medium text-slate-900">${escapeHTML(e.desc)}</td>
+                    <td class="py-3.5 px-4 text-slate-600">${escapeHTML(e.supplier || '-')}</td>
+                    <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">${escapeHTML(e.category)}</span></td>
+                    <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                        ${e.receiptData
+                            ? `<button onclick="openReceiptModal('${e.id}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold transition-colors"><i class="fas fa-receipt"></i> Bekijk bon</button>`
+                            : `<span class="text-slate-400">—</span>`}
+                    </td>
+                    <td class="py-3.5 px-4 text-right font-bold text-rose-600">${formatUSD(e.amount)}</td>
+                    <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
+                        <button onclick="openEditExpenseModal('${e.id}')" class="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg"><i class="fas fa-pen"></i></button>
+                        <button onclick="openConfirmModal('Kost verwijderen?', 'Weet je zeker dat je deze kost wilt verwijderen?', () => deleteExpense('${e.id}'))" class="p-2 text-rose-500 hover:bg-rose-50 rounded-lg"><i class="fas fa-trash-alt"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateReceiptPreviewUI() {
+            const wrap = document.getElementById('exp-receipt-preview-wrap');
+            const imgEl = document.getElementById('exp-receipt-preview-img');
+            const pdfEl = document.getElementById('exp-receipt-preview-pdf');
+            const nameEl = document.getElementById('exp-receipt-name');
+            if (!pendingReceipt.data) {
+                wrap.classList.add('hidden');
+                imgEl.src = '';
+                imgEl.classList.add('hidden');
+                pdfEl.classList.add('hidden');
+                nameEl.textContent = '';
+                return;
+            }
+            wrap.classList.remove('hidden');
+            nameEl.textContent = pendingReceipt.name || 'Kassabon';
+            if (pendingReceipt.type && pendingReceipt.type.startsWith('image/')) {
+                imgEl.src = pendingReceipt.data;
+                imgEl.classList.remove('hidden');
+                pdfEl.classList.add('hidden');
+            } else {
+                imgEl.src = '';
+                imgEl.classList.add('hidden');
+                pdfEl.classList.remove('hidden');
+            }
+        }
+
+        function removePendingReceipt() {
+            pendingReceipt = { data: null, name: null, type: null };
+            const input = document.getElementById('exp-receipt-input');
+            if (input) input.value = '';
+            updateReceiptPreviewUI();
+        }
+
+        function compressImageToDataURL(file, maxSize = 1000, quality = 0.7) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Kan afbeelding niet lezen.'));
+                reader.onload = e => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Ongeldige afbeelding.'));
+                    img.onload = () => {
+                        let { width, height } = img;
+                        if (width > maxSize || height > maxSize) {
+                            if (width >= height) {
+                                height = Math.round((height * maxSize) / width);
+                                width = maxSize;
+                            } else {
+                                width = Math.round((width * maxSize) / height);
+                                height = maxSize;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, width, height);
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleReceiptUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.type === 'application/pdf') {
+                if (file.size > 1.5 * 1024 * 1024) {
+                    showToast('Let op: deze PDF is groter dan ~1.5 MB en neemt veel opslagruimte in.');
+                }
+                const reader = new FileReader();
+                reader.onload = e => {
+                    pendingReceipt = {
+                        data: e.target.result,
+                        name: file.name,
+                        type: 'application/pdf'
+                    };
+                    updateReceiptPreviewUI();
+                };
+                reader.onerror = () => showToast('Fout bij lezen van PDF-bestand.');
+                reader.readAsDataURL(file);
+            } else if (file.type.startsWith('image/')) {
+                try {
+                    const dataUrl = await compressImageToDataURL(file, 1000, 0.7);
+                    pendingReceipt = {
+                        data: dataUrl,
+                        name: file.name,
+                        type: 'image/jpeg'
+                    };
+                    updateReceiptPreviewUI();
+                    showToast('Afbeelding automatisch gecomprimeerd');
+                } catch {
+                    showToast('Fout bij verwerken van afbeelding.');
+                }
+            } else {
+                showToast('Selecteer een afbeelding (JPG, PNG, WebP) of PDF.');
+                event.target.value = '';
+            }
+        }
+
+        function openReceiptModal(id) {
+            const e = appData.expenses.find(x => x.id === id);
+            if (!e || !e.receiptData) return;
+            const titleEl = document.getElementById('receipt-modal-title');
+            const nameEl = document.getElementById('receipt-modal-filename');
+            const dlBtn = document.getElementById('receipt-download-btn');
+            const bodyEl = document.getElementById('receipt-modal-body');
+
+            titleEl.textContent = `Kassabon – ${e.desc}`;
+            nameEl.textContent = e.receiptName || 'kassabon';
+            dlBtn.href = e.receiptData;
+            dlBtn.download = e.receiptName || `kassabon_${e.date}`;
+
+            if (e.receiptType && e.receiptType.startsWith('image/')) {
+                bodyEl.innerHTML = `<img src="${e.receiptData}" alt="${escapeHTML(e.receiptName || 'Kassabon')}" class="max-w-full max-h-[70vh] rounded-xl shadow-md object-contain bg-white">`;
+            } else {
+                bodyEl.innerHTML = `
+                    <div class="w-full h-[65vh] flex flex-col gap-3">
+                        <iframe src="${e.receiptData}" class="w-full flex-1 rounded-xl border border-slate-300 bg-white"></iframe>
+                        <p class="text-xs text-center text-slate-500">Wordt de PDF niet getoond? Gebruik dan de knop <strong>Download</strong> hierboven.</p>
+                    </div>
+                `;
+            }
+            document.getElementById('receipt-modal').classList.remove('hidden');
+        }
+
+        function closeReceiptModal() {
+            document.getElementById('receipt-modal').classList.add('hidden');
+            document.getElementById('receipt-modal-body').innerHTML = '';
+        }
+
+        function openNewExpenseModal() {
+            document.getElementById('exp-modal-title').textContent = `Nieuwe Kost (${selectedYear})`;
+            document.getElementById('expense-form').reset();
+            document.getElementById('exp-edit-id').value = '';
+            document.getElementById('exp-date').value = `${selectedYear}-01-15`;
+            removePendingReceipt();
+            document.getElementById('expense-modal').classList.remove('hidden');
+        }
+
+        function openEditExpenseModal(id) {
+            const e = appData.expenses.find(x => x.id === id);
+            if (!e) return;
+            document.getElementById('exp-modal-title').textContent = 'Kost bewerken';
+            document.getElementById('exp-edit-id').value = e.id;
+            document.getElementById('exp-date').value = e.date;
+            document.getElementById('exp-desc').value = e.desc;
+            document.getElementById('exp-supplier').value = e.supplier || '';
+            document.getElementById('exp-category').value = e.category;
+            document.getElementById('exp-amount').value = e.amount;
+            document.getElementById('exp-receipt-input').value = '';
+            pendingReceipt = {
+                data: e.receiptData || null,
+                name: e.receiptName || null,
+                type: e.receiptType || null
+            };
+            updateReceiptPreviewUI();
+            document.getElementById('expense-modal').classList.remove('hidden');
+        }
+
+        function closeExpenseModal() {
+            document.getElementById('expense-modal').classList.add('hidden');
+        }
+
+        function saveExpense(e) {
+            e.preventDefault();
+            const editId = document.getElementById('exp-edit-id').value;
+            const dateVal = document.getElementById('exp-date').value;
+            const obj = {
+                id: editId || ('exp_' + Date.now()),
+                date: dateVal,
+                desc: document.getElementById('exp-desc').value.trim(),
+                supplier: document.getElementById('exp-supplier').value.trim(),
+                category: document.getElementById('exp-category').value,
+                amount: +(parseFloat(document.getElementById('exp-amount').value) || 0).toFixed(2),
+                receiptData: pendingReceipt.data || null,
+                receiptName: pendingReceipt.name || null,
+                receiptType: pendingReceipt.type || null
+            };
+            if (editId) {
+                const idx = appData.expenses.findIndex(x => x.id === editId);
+                if (idx > -1) appData.expenses[idx] = obj;
+            } else {
+                appData.expenses.push(obj);
+            }
+            try {
+                saveData();
+            } catch (err) {
+                showToast('Opslag vol! Verwijder oude bonnen of gebruik een kleinere PDF.');
+                return;
+            }
+            closeExpenseModal();
+            renderCurrentTab();
+            showToast(editId ? 'Kost bijgewerkt' : 'Kost opgeslagen');
+        }
+
+        function deleteExpense(id) {
+            appData.expenses = appData.expenses.filter(x => x.id !== id);
+            saveData();
+            renderCurrentTab();
+            showToast('Kost verwijderd');
+        }
+
+        // ==================== 4. BELASTINGEN & KWARTAALOVERZICHT ====================
+        function renderTaxes() {
+            document.getElementById('tax-year-label').textContent = selectedYear;
+            document.getElementById('tax-csv-year').textContent = selectedYear;
+
+            const invs = getYearInvoices();
+            const exps = getYearExpenses();
+            const quarters = [
+                { name: 'Q1 (Jan–Mrt)', months: [1, 2, 3] },
+                { name: 'Q2 (Apr–Jun)', months: [4, 5, 6] },
+                { name: 'Q3 (Jul–Sep)', months: [7, 8, 9] },
+                { name: 'Q4 (Okt–Dec)', months: [10, 11, 12] }
+            ];
+
+            let tLab = 0, tAbb6 = 0, tMat = 0, tAbb8 = 0, tAbb = 0, tExp = 0;
+            const tbody = document.getElementById('tax-quarters-body');
+            tbody.innerHTML = quarters.map(q => {
+                let lab = 0, abb6 = 0, mat = 0, abb8 = 0;
+                invs.filter(i => q.months.includes(parseInt(i.date.split('-')[1], 10))).forEach(i => {
+                    const c = calcInvoice(i);
+                    lab += c.laborSub; abb6 += c.laborAbb; mat += c.matSub; abb8 += c.matAbb;
+                });
+                const qAbb = abb6 + abb8;
+                const qExp = exps.filter(e => q.months.includes(parseInt(e.date.split('-')[1], 10))).reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
+                const qProfit = (lab + mat) - qExp;
+
+                tLab += lab; tAbb6 += abb6; tMat += mat; tAbb8 += abb8; tAbb += qAbb; tExp += qExp;
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">${q.name}</td>
+                        <td class="py-3.5 px-4 text-right">${formatUSD(lab)}</td>
+                        <td class="py-3.5 px-4 text-right font-semibold text-teal-700">${formatUSD(abb6)}</td>
+                        <td class="py-3.5 px-4 text-right">${formatUSD(mat)}</td>
+                        <td class="py-3.5 px-4 text-right font-semibold text-amber-700">${formatUSD(abb8)}</td>
+                        <td class="py-3.5 px-4 text-right font-extrabold bg-amber-50/70 text-amber-900">${formatUSD(qAbb)}</td>
+                        <td class="py-3.5 px-4 text-right text-rose-600">${formatUSD(qExp)}</td>
+                        <td class="py-3.5 px-4 text-right font-bold ${qProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatUSD(qProfit)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const tProfit = (tLab + tMat) - tExp;
+            document.getElementById('tax-quarters-foot').innerHTML = `
+                <tr>
+                    <td class="py-4 px-4">Jaartotaal ${selectedYear}</td>
+                    <td class="py-4 px-4 text-right">${formatUSD(tLab)}</td>
+                    <td class="py-4 px-4 text-right text-teal-700">${formatUSD(tAbb6)}</td>
+                    <td class="py-4 px-4 text-right">${formatUSD(tMat)}</td>
+                    <td class="py-4 px-4 text-right text-amber-700">${formatUSD(tAbb8)}</td>
+                    <td class="py-4 px-4 text-right bg-amber-100/80 text-amber-900">${formatUSD(tAbb)}</td>
+                    <td class="py-4 px-4 text-right text-rose-600">${formatUSD(tExp)}</td>
+                    <td class="py-4 px-4 text-right ${tProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatUSD(tProfit)}</td>
+                </tr>
+            `;
+        }
+
+        function exportToCSV() {
+            const rows = [['Type', 'Datum', 'Nummer/Categorie', 'Relatie/Omschrijving', 'Uurloon Excl', 'ABB 6%', 'Materialen Excl', 'ABB 8%', 'Totaal Incl ABB', 'Status']];
+            getYearInvoices().forEach(i => {
+                const c = calcInvoice(i);
+                rows.push(['Factuur', i.date, i.number, `"${i.client}"`, c.laborSub.toFixed(2), c.laborAbb.toFixed(2), c.matSub.toFixed(2), c.matAbb.toFixed(2), c.grandTotal.toFixed(2), i.status]);
+            });
+            getYearExpenses().forEach(e => {
+                rows.push(['Kost', e.date, e.category, `"${e.desc}"`, '0.00', '0.00', '0.00', '0.00', (-Math.abs(e.amount)).toFixed(2), e.supplier || '']);
+            });
+            const link = document.createElement('a');
+            link.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(rows.map(r => r.join(',')).join('\n'));
+            link.download = `Postmus_Island_Services_${selectedYear}.csv`;
+            link.click();
+            showToast(`CSV voor ${selectedYear} gedownload`);
+        }
+
+        // ==================== 5. MEERJARENOVERZICHT (2027-2030) ====================
+        function renderMultiYear() {
+            const years = [2027, 2028, 2029, 2030];
+            const revs = [], exps = [], profits = [], abbs = [];
+            let cRev = 0, cExp = 0, cAbb = 0, cCount = 0;
+
+            const tbody = document.getElementById('multiyear-table-body');
+            tbody.innerHTML = years.map(y => {
+                const yInvs = getYearInvoices(y);
+                const yExps = getYearExpenses(y);
+                let rev = 0, abb = 0;
+                yInvs.forEach(i => { const c = calcInvoice(i); rev += c.totalExcl; abb += c.totalAbb; });
+                const exp = yExps.reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
+                const prof = rev - exp;
+
+                revs.push(rev); exps.push(exp); profits.push(prof); abbs.push(abb);
+                cRev += rev; cExp += exp; cAbb += abb; cCount += yInvs.length;
+
+                return `
+                    <tr onclick="changeYear(${y}); switchTab('dashboard');" class="hover:bg-sky-50/60 cursor-pointer transition-colors">
+                        <td class="py-3.5 px-4 font-extrabold text-sky-700">${y}</td>
+                        <td class="py-3.5 px-4 text-right font-semibold">${formatUSD(rev)}</td>
+                        <td class="py-3.5 px-4 text-right text-rose-600">${formatUSD(exp)}</td>
+                        <td class="py-3.5 px-4 text-right font-bold ${prof >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatUSD(prof)}</td>
+                        <td class="py-3.5 px-4 text-right font-semibold text-amber-700">${formatUSD(abb)}</td>
+                        <td class="py-3.5 px-4 text-center"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">${yInvs.length}</span></td>
+                        <td class="py-3.5 px-4 text-right text-xs font-bold text-sky-600">Openen <i class="fas fa-arrow-right ml-1"></i></td>
+                    </tr>
+                `;
+            }).join('');
+
+            const cProf = cRev - cExp;
+            document.getElementById('multiyear-table-foot').innerHTML = `
+                <tr>
+                    <td class="py-4 px-4">Cumulatief 2027–2030</td>
+                    <td class="py-4 px-4 text-right">${formatUSD(cRev)}</td>
+                    <td class="py-4 px-4 text-right text-rose-600">${formatUSD(cExp)}</td>
+                    <td class="py-4 px-4 text-right ${cProf >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatUSD(cProf)}</td>
+                    <td class="py-4 px-4 text-right text-amber-700">${formatUSD(cAbb)}</td>
+                    <td class="py-4 px-4 text-center">${cCount}</td>
+                    <td></td>
+                </tr>
+            `;
+
+            const ctx = document.getElementById('multiYearChart').getContext('2d');
+            if (multiYearChart) multiYearChart.destroy();
+            multiYearChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: years,
+                    datasets: [
+                        { label: 'Omzet (excl. ABB)', data: revs, backgroundColor: '#0284c7', borderRadius: 6 },
+                        { label: 'Kosten', data: exps, backgroundColor: '#f43f5e', borderRadius: 6 },
+                        { label: 'Nettowinst', data: profits, backgroundColor: '#10b981', borderRadius: 6 },
+                        { label: 'Totaal ABB (6%+8%)', data: abbs, backgroundColor: '#f59e0b', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } },
+                        tooltip: { callbacks: { label: c => `${c.dataset.label}: ${formatUSD(c.raw)}` } }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { callback: v => '$' + v }, grid: { color: '#f1f5f9' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // ==================== 6. INSTELLINGEN & BACK-UP ====================
+        function renderSettings() {
+            const s = appData.settings;
+            document.getElementById('set-name').value = s.name;
+            document.getElementById('set-phone').value = s.phone;
+            document.getElementById('set-address').value = s.address;
+            document.getElementById('set-email').value = s.email || '';
+            document.getElementById('set-hourly-rate').value = s.defaultHourlyRate ?? 45;
+            document.getElementById('set-bank').value = s.bank || '';
+            document.getElementById('gsheet-url').value = s.gsheetUrl || '';
+            document.getElementById('gsheet-auto-sync').checked = !!s.gsheetAutoSync;
+            updateGSheetStatusUI();
+        }
+
+        function updateGSheetStatusUI(overrideText = null, overrideType = null) {
+            const el = document.getElementById('gsheet-status');
+            const badge = document.getElementById('sidebar-sync-badge');
+            const badgeText = document.getElementById('sidebar-sync-text');
+            const s = appData.settings;
+
+            if (badge) {
+                if (s.gsheetUrl) {
+                    badge.classList.remove('hidden');
+                    if (badgeText) badgeText.textContent = s.gsheetAutoSync ? 'Auto-sync actief' : 'Sheet gekoppeld';
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+            if (!el) return;
+
+            if (overrideText) {
+                const styles = {
+                    syncing: 'bg-sky-50 text-sky-700',
+                    ok: 'bg-emerald-50 text-emerald-700',
+                    error: 'bg-rose-50 text-rose-700'
+                };
+                const dots = {
+                    syncing: 'text-sky-500 animate-pulse',
+                    ok: 'text-emerald-500',
+                    error: 'text-rose-500'
+                };
+                el.className = `inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full self-start sm:self-auto ${styles[overrideType] || 'bg-slate-100 text-slate-600'}`;
+                el.innerHTML = `<i class="fas fa-circle text-[8px] ${dots[overrideType] || 'text-slate-400'}"></i> ${escapeHTML(overrideText)}`;
+                return;
+            }
+
+            if (!s.gsheetUrl) {
+                el.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-600 self-start sm:self-auto';
+                el.innerHTML = '<i class="fas fa-circle text-[8px] text-slate-400"></i> Niet gekoppeld';
+            } else if (s.gsheetLastSync) {
+                el.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 self-start sm:self-auto';
+                el.innerHTML = `<i class="fas fa-circle text-[8px] text-emerald-500"></i> Gekoppeld — laatst gesynchroniseerd op ${escapeHTML(s.gsheetLastSync)}`;
+            } else {
+                el.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-sky-50 text-sky-700 self-start sm:self-auto';
+                el.innerHTML = '<i class="fas fa-circle text-[8px] text-sky-500"></i> Gekoppeld (nog niet gesynchroniseerd)';
+            }
+        }
+
+        function saveGSheetSettings() {
+            const url = (document.getElementById('gsheet-url').value || '').trim();
+            const autoSync = document.getElementById('gsheet-auto-sync').checked;
+            appData.settings.gsheetUrl = url;
+            appData.settings.gsheetAutoSync = autoSync;
+            saveData(true);
+            updateGSheetStatusUI();
+            showToast(url ? 'Google Sheet URL opgeslagen' : 'Google Sheet koppeling verwijderd');
+        }
+
+        async function pushToGSheet(silent = false) {
+            const url = (appData.settings.gsheetUrl || '').trim();
+            if (!url) {
+                if (!silent) showToast('Vul eerst een Google Sheet Web-app-URL in.');
+                return;
+            }
+            updateGSheetStatusUI('Bezig met synchroniseren...', 'syncing');
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(appData)
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                appData.settings.gsheetLastSync = new Date().toLocaleString('nl-NL', { dateStyle: 'short', timeStyle: 'short' });
+                saveData(true);
+                updateGSheetStatusUI();
+                if (!silent) showToast('Gegevens opgeslagen in Google Sheet!');
+            } catch (err) {
+                updateGSheetStatusUI(`Sync mislukt: ${err.message}`, 'error');
+                if (!silent) showToast('Fout bij opslaan naar Google Sheet');
+            }
+        }
+
+        function pullFromGSheet() {
+            const url = (appData.settings.gsheetUrl || '').trim();
+            if (!url) {
+                showToast('Vul eerst een Google Sheet Web-app-URL in.');
+                return;
+            }
+            openConfirmModal(
+                'Gegevens ophalen uit Google Sheet?',
+                'Weet je zeker dat je de lokale gegevens wilt overschrijven met de gegevens uit je Google Sheet?',
+                async () => {
+                    updateGSheetStatusUI('Bezig met ophalen...', 'syncing');
+                    try {
+                        const res = await fetch(url, { method: 'GET' });
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        const text = await res.text();
+                        const parsed = JSON.parse(text);
+                        if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.invoices) || !Array.isArray(parsed.expenses) || !parsed.settings) {
+                            throw new Error('Ongeldige data in Google Sheet');
+                        }
+                        const currentUrl = appData.settings.gsheetUrl;
+                        const currentAuto = appData.settings.gsheetAutoSync;
+                        appData = parsed;
+                        appData.settings.gsheetUrl = appData.settings.gsheetUrl || currentUrl;
+                        appData.settings.gsheetAutoSync = appData.settings.gsheetAutoSync ?? currentAuto;
+                        appData.settings.gsheetLastSync = new Date().toLocaleString('nl-NL', { dateStyle: 'short', timeStyle: 'short' });
+                        saveData(true);
+                        updateBranding();
+                        renderCurrentTab();
+                        showToast('Gegevens opgehaald uit Google Sheet!');
+                    } catch (err) {
+                        updateGSheetStatusUI(`Ophalen mislukt: ${err.message}`, 'error');
+                        showToast('Fout bij ophalen uit Google Sheet');
+                    }
+                }
+            );
+        }
+
+        function saveSettings(e) {
+            e.preventDefault();
+            appData.settings = {
+                ...appData.settings,
+                name: document.getElementById('set-name').value.trim(),
+                phone: document.getElementById('set-phone').value.trim(),
+                address: document.getElementById('set-address').value.trim(),
+                email: document.getElementById('set-email').value.trim(),
+                defaultHourlyRate: parseFloat(document.getElementById('set-hourly-rate').value) || 45,
+                bank: document.getElementById('set-bank').value.trim()
+            };
+            saveData();
+            updateBranding();
+            showToast('Instellingen opgeslagen');
+        }
+
+        function exportBackupJSON() {
+            const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Postmus_Island_Services_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+            link.click();
+            showToast('JSON back-up gedownload');
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && parsed.settings && Array.isArray(parsed.invoices) && Array.isArray(parsed.expenses)) {
+                        appData = parsed;
+                        saveData();
+                        updateBranding();
+                        renderCurrentTab();
+                        showToast('Back-up succesvol hersteld!');
+                    } else {
+                        showToast('Ongeldig back-upbestand');
+                    }
+                } catch {
+                    showToast('Fout bij lezen van back-upbestand');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function loadDemoData() {
+            appData = createDemoData();
+            saveData();
+            updateBranding();
+            renderCurrentTab();
+            showToast('Voorbeelddata geladen');
+        }
+
+        function clearAllData() {
+            appData.invoices = [];
+            appData.expenses = [];
+            saveData();
+            renderCurrentTab();
+            showToast('Alle jaarcijfers zijn op $0.00 gezet');
+        }
+
+        // ==================== BEVESTIGINGSMODAL ====================
+        function openConfirmModal(title, msg, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-msg').textContent = msg;
+            confirmCallback = onConfirm;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            confirmCallback = null;
+        }
+
+        document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+            if (typeof confirmCallback === 'function') confirmCallback();
+            closeConfirmModal();
+        });
+
+        // ==================== INIT ====================
+        window.onload = function() {
+            updateBranding();
+            document.getElementById('year-select').value = selectedYear;
+            renderDashboard();
+        };
+    </script>
+</body>
+</html>
